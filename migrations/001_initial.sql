@@ -1,0 +1,5 @@
+CREATE SCHEMA IF NOT EXISTS evals;
+CREATE TABLE IF NOT EXISTS evals.datasets (dataset_id text NOT NULL, version text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (dataset_id,version));
+CREATE TABLE IF NOT EXISTS evals.cases (dataset_id text NOT NULL, version text NOT NULL, case_id text NOT NULL, input jsonb NOT NULL, expected jsonb NOT NULL, PRIMARY KEY (dataset_id,version,case_id), FOREIGN KEY (dataset_id,version) REFERENCES evals.datasets(dataset_id,version));
+CREATE TABLE IF NOT EXISTS evals.runs (run_id text PRIMARY KEY, dataset_id text NOT NULL, version text NOT NULL, model_id text NOT NULL, started_at timestamptz NOT NULL DEFAULT now(), FOREIGN KEY (dataset_id,version) REFERENCES evals.datasets(dataset_id,version));
+CREATE TABLE IF NOT EXISTS evals.results (run_id text NOT NULL REFERENCES evals.runs(run_id), case_id text NOT NULL, score numeric CHECK (score BETWEEN 0 AND 1), latency_ms integer CHECK (latency_ms >= 0), input_tokens integer CHECK (input_tokens >= 0), output_tokens integer CHECK (output_tokens >= 0), cost_usd numeric(12,6) CHECK (cost_usd >= 0), PRIMARY KEY(run_id,case_id));
