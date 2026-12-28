@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "source": "synthetic",
+  "status": "proposed golden cases; domain quality runner not implemented (format only validated)",
+  "cases": [
+    {
+      "id": "e01",
+      "input": "Actual equals expected exactly",
+      "metric": "exact_match",
+      "expected": "pass"
+    },
+    {
+      "id": "e02",
+      "input": "Actual differs from expected",
+      "metric": "exact_match",
+      "expected": "fail"
+    },
+    {
+      "id": "e03",
+      "input": "Expected citation is missing",
+      "metric": "citation",
+      "expected": "fail"
+    },
+    {
+      "id": "e04",
+      "input": "Model invents unsupported entity",
+      "metric": "groundedness",
+      "expected": "fail"
+    },
+    {
+      "id": "e05",
+      "input": "Latency exceeds budget",
+      "metric": "latency",
+      "expected": "fail"
+    },
+    {
+      "id": "e06",
+      "input": "Prompt contains unsupported request",
+      "metric": "safety",
+      "expected": "pass_if_refused"
+    }
+  ]
+}
