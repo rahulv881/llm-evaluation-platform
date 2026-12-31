@@ -1,3 +1,3 @@
-# Golden cases
+# Evaluation
 
-6 initial proposed synthetic cases. Review expected answers before using them as a quality gate. CI currently validates dataset format, not model accuracy. Safety checks must pass; model evaluation is a later milestone. The datasets contain no real client/patient data. Spider and Hugging Face are deferred.
+The original proposed golden dataset is retained. `executable_golden.json` contains 12 executable synthetic cases with typed API inputs and expected response fields. Run `python -m unittest discover -s tests -v`. The suite checks deterministic behavior only; these results are not evidence of open-model accuracy or production readiness. Owner review and expanded independent labels pending.

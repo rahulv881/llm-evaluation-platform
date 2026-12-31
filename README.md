@@ -2,7 +2,7 @@
 
 Versioned golden cases → adapter calls (offline fakes first) → deterministic assertions → optional model judge → latency/token/cost record → CI regression quality gate.
 
-**Status:** Day 1 foundation, not a production-ready MVP. Exact-match baseline is implemented; model-driven evaluation is pending. No external credentials needed for tests.
+**Status:** Synthetic MVP baseline (not production-ready). Single and batch deterministic exact-match, citation, entity-set groundedness proxy, latency budget and safety equality scorers.
 
 - HLD: [docs/HLD.md](docs/HLD.md)
 - LLD and API contracts: [docs/LLD.md](docs/LLD.md)
@@ -25,3 +25,9 @@ curl http://127.0.0.1:8000/healthz
 ```
 
 Swagger: /docs. The synthetic contracts are visible in /openapi.json. No public deployed endpoint yet. All sample material is fictional. License selection is pending owner approval.
+
+## Verified scope and limitations
+
+Versioned run comparison includes supplied latency, token and cost measurements with unknown values preserved. No durable runs, model invocation/judging or PostgreSQL integration yet. Azure Bicep remains staged; no paid resources or live hosted endpoint claimed.
+
+Execute the versioned 12-case synthetic regression suite with `python -m unittest discover -s tests -v`. For loopback API load smoke, start Uvicorn in demo mode then run `python -m benchmarks.domain_load --requests 40 --concurrency 4`. Results exclude live model and database latency.
