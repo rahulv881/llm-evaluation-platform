@@ -56,3 +56,47 @@ def batch(request: BatchQuery) -> dict:
     results = [evaluate(case) for case in request.cases]
     return {"results": results, "pass_rate": sum(r["score"] for r in results) / len(results)}
 
+
+
+class MeasuredCase(EvaluationQuery):
+    latency_ms: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
+    cost_usd: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
+class RegressionRun(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dataset_id: str = Field(min_length=1, max_length=100)
+    version: str = Field(min_length=1, max_length=100)
+    model_id: str = Field(min_length=1, max_length=100)
+    cases: list[MeasuredCase] = Field(min_length=1, max_length=100)
+
+
+class CompareQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    baseline: RegressionRun
+    candidate: RegressionRun
+
+
+def summarize(run: RegressionRun) -> dict:
+    results = [evaluate(case) for case in run.cases]
+    summary = {"model_id": run.model_id, "pass_rate": sum(r["score"] for r in results) / len(results)}
+    for field in ("latency_ms", "input_tokens", "output_tokens", "cost_usd"):
+        values = [getattr(case, field) for case in run.cases]
+        # Unknown measurement must stay unknown, never impute zero cost/tokens.
+        summary[field + "_total"] = sum(values) if all(v is not None for v in values) else None
+    return summary
+
+
+@app.post("/v1/evals/compare")
+def compare(request: CompareQuery) -> dict:
+    baseline, candidate = request.baseline, request.candidate
+    left = {c.case_id: (c.metric, c.expected) for c in baseline.cases}
+    right = {c.case_id: (c.metric, c.expected) for c in candidate.cases}
+    if ((baseline.dataset_id, baseline.version) != (candidate.dataset_id, candidate.version)
+            or left != right or len(left) != len(baseline.cases) or len(right) != len(candidate.cases)):
+        raise HTTPException(422, "Runs must use identical unique golden cases and dataset version")
+    old, new = summarize(baseline), summarize(candidate)
+    return {"dataset_id": baseline.dataset_id, "version": baseline.version,
+            "baseline": old, "candidate": new, "pass_rate_delta": new["pass_rate"] - old["pass_rate"]}
