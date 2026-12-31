@@ -25,7 +25,7 @@ class FoundationTests(unittest.TestCase):
 
     def test_capabilities_truthful(self):
         body = CLIENT.get("/v1/capabilities").json()
-        self.assertEqual(body["stage"], "foundation")
+        self.assertEqual(body["stage"], "synthetic_mvp")
         self.assertFalse(body["external_dependencies_enabled"])
         self.assertEqual(body["domain_execution_enabled"], True)
 

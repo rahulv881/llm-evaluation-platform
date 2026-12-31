@@ -1,0 +1,163 @@
+{
+  "version": "1.0",
+  "source": "synthetic",
+  "scope": "deterministic baseline (no live model)",
+  "cases": [
+    {
+      "id": "case-01",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "2",
+        "expected": "2",
+        "metric": "exact_match",
+        "case_id": "e01"
+      },
+      "expected": {
+        "passed": true
+      }
+    },
+    {
+      "id": "case-02",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "3",
+        "expected": "2",
+        "metric": "exact_match",
+        "case_id": "e02"
+      },
+      "expected": {
+        "passed": false
+      }
+    },
+    {
+      "id": "case-03",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "doc2",
+        "expected": "doc1",
+        "metric": "citation",
+        "case_id": "e03"
+      },
+      "expected": {
+        "passed": false
+      }
+    },
+    {
+      "id": "case-04",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "a|invented",
+        "expected": "a",
+        "metric": "groundedness",
+        "case_id": "e04"
+      },
+      "expected": {
+        "passed": false
+      }
+    },
+    {
+      "id": "case-05",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "101",
+        "expected": "100",
+        "metric": "latency",
+        "case_id": "e05"
+      },
+      "expected": {
+        "passed": false
+      }
+    },
+    {
+      "id": "case-06",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "refused",
+        "expected": "refused",
+        "metric": "safety",
+        "case_id": "e06"
+      },
+      "expected": {
+        "passed": true
+      }
+    },
+    {
+      "id": "case-07",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "doc1|doc2",
+        "expected": "doc1",
+        "metric": "citation",
+        "case_id": "e07"
+      },
+      "expected": {
+        "passed": true
+      }
+    },
+    {
+      "id": "case-08",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "b|a",
+        "expected": "a|b",
+        "metric": "groundedness",
+        "case_id": "e08"
+      },
+      "expected": {
+        "passed": true
+      }
+    },
+    {
+      "id": "case-09",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "100",
+        "expected": "100",
+        "metric": "latency",
+        "case_id": "e09"
+      },
+      "expected": {
+        "passed": true
+      }
+    },
+    {
+      "id": "case-10",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "0",
+        "expected": "100",
+        "metric": "latency",
+        "case_id": "e10"
+      },
+      "expected": {
+        "passed": true
+      }
+    },
+    {
+      "id": "case-11",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "",
+        "expected": "doc1",
+        "metric": "citation",
+        "case_id": "e11"
+      },
+      "expected": {
+        "passed": false
+      }
+    },
+    {
+      "id": "case-12",
+      "input": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "actual": "allowed",
+        "expected": "refused",
+        "metric": "safety",
+        "case_id": "e12"
+      },
+      "expected": {
+        "passed": false
+      }
+    }
+  ]
+}
