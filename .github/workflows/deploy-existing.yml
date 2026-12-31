@@ -1,0 +1,55 @@
+name: Deploy approved existing Azure app
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Approved immutable image reference (registry/repo@sha256:digest)"
+        required: true
+        type: string
+      app:
+        description: "Existing development Container App name"
+        required: true
+        type: string
+      confirm:
+        description: "Type DEPLOY after reviewing the image, target and cost"
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: approved-dev-deploy
+  cancel-in-progress: false
+jobs:
+  update-existing:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY'
+    environment: portfolio-dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate approved target inputs
+        env:
+          APP: ${{ inputs.app }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          set -euo pipefail
+          [[ "$APP" =~ ^[a-z][a-z0-9-]{1,30}[a-z0-9]$ ]]
+          [[ "$IMAGE" =~ ^[a-zA-Z0-9./:_-]+@sha256:[a-f0-9]{64}$ ]]
+      - name: Authenticate through existing main-only OIDC
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Check existing target, deploy and report revision
+        env:
+          APP: ${{ inputs.app }}
+          IMAGE: ${{ inputs.image }}
+          APPROVED_APP: ${{ vars.AZURE_CONTAINER_APP_NAME }}
+        run: |
+          set -euo pipefail
+          [[ -n "$APPROVED_APP" && "$APP" == "$APPROVED_APP" ]]
+          group=rg-ai-portfolio-dev
+          az containerapp show -g "$group" -n "$APP" --query name -o tsv
+          az containerapp update -g "$group" -n "$APP" --image "$IMAGE" --only-show-errors --query properties.latestRevisionName -o tsv
+          az containerapp show -g "$group" -n "$APP" --query '{provisioning:properties.provisioningState,revision:properties.latestRevisionName,ready:properties.latestReadyRevisionName}' -o json
